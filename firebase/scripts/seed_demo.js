@@ -96,7 +96,7 @@ const STAFF = [
     key: "gv_thuuyen",
     fullName: "Nguyễn Thị Thu Uyên",
     shortName: "Thu Uyên",
-    email: "thuuyen@trungtamdemo.vn",
+    email: "uynuyn0802@gmail.com",
     role: "teacher",
     position: "Giáo viên",
     gender: "Nữ",
