@@ -1,6 +1,5 @@
 import { ReactElement } from "react";
 import { Link, useSearchParams } from "react-router-dom";
-import { icon192 } from "../../constants/info";
 import { canEditContent } from "../../site/siteUtils";
 import { useUserStore } from "../../zustand";
 import EditorsTab from "./EditorsTab";
@@ -30,7 +29,7 @@ export function SiteAdminTopbar({ children }: { children?: ReactElement | ReactE
   return (
     <header className="sa-topbar">
       <Link to="/app/noi-dung" aria-label="Quản lý trang web">
-        <img src={icon192} alt="Trung tâm Demo" />
+        <i className="bi bi-globe2" style={{ fontSize: 22 }} />
       </Link>
       <h1>Quản lý trang web</h1>
       <div className="sa-spacer" />

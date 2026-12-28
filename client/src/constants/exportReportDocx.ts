@@ -108,11 +108,6 @@ const groupByField = (rows: ReportRow[]) => {
   }));
 };
 
-const getLogoBuffer = async () => {
-  const res = await fetch("/icons/HVEdu-icon-512x512.png");
-  return await res.arrayBuffer();
-};
-
 export async function exportReportDocx(data: {
   rows: ReportRow[];
   title: string;
@@ -120,7 +115,6 @@ export async function exportReportDocx(data: {
   teacher?: string;
 }) {
   const groups = groupByField(data.rows);
-  const logoBuffer = await getLogoBuffer();
 
   const tableRows: TableRow[] = [
     new TableRow({
@@ -200,52 +194,6 @@ export async function exportReportDocx(data: {
         }),
       );
     });
-  });
-
-  const headerTable = new Table({
-    width: { size: 100, type: WidthType.PERCENTAGE },
-    rows: [
-      new TableRow({
-        height: {
-          value: 1200,
-          rule: HeightRule.ATLEAST,
-        },
-        children: [
-          new TableCell({
-            width: { size: 20, type: WidthType.PERCENTAGE },
-            borders: border,
-            verticalAlign: VerticalAlign.CENTER,
-            children: [
-              new Paragraph({
-                alignment: AlignmentType.CENTER,
-                children: [
-                  new ImageRun({
-                    data: logoBuffer,
-                    transformation: {
-                      width: 60,
-                      height: 60,
-                    },
-                    type: "png",
-                  }),
-                ],
-              }),
-            ],
-          }),
-          new TableCell({
-            width: { size: 85, type: WidthType.PERCENTAGE },
-            borders: border,
-            verticalAlign: VerticalAlign.CENTER,
-            children: [
-              p("TRUNG TÂM HỖ TRỢ PHÁT TRIỂN GIÁO DỤC VÀ HOÀ NHẬP DEMO", {
-                bold: true,
-                color: "0058B0",
-                size: 28,
-              }),
-            ],
-          }),
-        ],
-      }),
-    ],
   });
 
    const footerTable = new Table({
@@ -335,19 +283,6 @@ export async function exportReportDocx(data: {
                 size: 28,
                 center: true,
               }),
-              new Paragraph({
-                alignment: AlignmentType.CENTER,
-                children: [
-                  new ImageRun({
-                    data: logoBuffer,
-                    transformation: {
-                      width: 120,
-                      height: 120,
-                    },
-                    type: "png",
-                  }),
-                ],
-              }), 
                new Paragraph({
             text: "",
             spacing: {

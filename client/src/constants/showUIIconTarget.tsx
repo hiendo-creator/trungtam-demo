@@ -26,7 +26,7 @@ export const showUIIconTarget = (title: string) => {
       result = "taptrungchuy.png";
       break;
     default:
-      result = "HVEdu-icon-512x512.png";
+      result = "default-avatar.svg";
       break;
   }
   return result;

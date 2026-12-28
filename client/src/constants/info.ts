@@ -15,9 +15,9 @@ export const indexedDBName = "TrungTamDemo";
 export const ADMINID = "BxC5B8WEaPUKhXcxwbQeWzSwadF2";
 
 // UI uses the WebP copies; the PNGs stay for the manifest, share previews and Word exports.
-export const icon512 = "/icons/HVEdu-icon-512x512.webp";
-export const icon192 = "/icons/HVEdu-icon-192x192.webp";
-export const icon192web = "/icons/HVEdu-icon-192x192-web.png";
+export const icon512 = "/icons/default-avatar.svg";
+export const icon192 = "/icons/default-avatar.svg";
+export const icon192web = "/icons/default-avatar.svg";
 export const bank_nnh = "/images/ngonnguhieu.webp";
 export const bank_nndd = "/images/ngonngudiendat.webp";
 export const bank_vdt = "/images/vandongtinh.webp";

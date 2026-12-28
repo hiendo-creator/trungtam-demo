@@ -46,7 +46,7 @@ function esc(s) {
 
 /** Cloudinary: a 1200x630 crop for share cards. Other URLs: made absolute. */
 function shareImage(url, origin) {
-  if (!url) return `${origin}/icons/HVEdu-icon-512x512.png`;
+  if (!url) return `${origin}/site/art-giaotiep.webp`;
   if (url.includes("res.cloudinary.com") && url.includes("/upload/")) {
     return url.replace("/upload/", "/upload/f_jpg,q_auto,c_fill,g_auto,w_1200,h_630/");
   }

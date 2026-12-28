@@ -1,4 +1,4 @@
-// import { icon512, splash } from "../../constants/info";
+// import { splash } from "../../constants/info";
 // import "./SplashPage.css";
 // import SplashStep from "./SplashStep";
 // import { loadingSteps } from "./splashData";
@@ -78,7 +78,7 @@
 import "./SplashPage.css";
 import SplashStep from "./SplashStep";
 import { loadingSteps } from "./splashData";
-import { icon512, splash } from "../../constants/info";
+import { splash } from "../../constants/info";
 
 type SplashPageProps = {
   progress: number;
@@ -93,7 +93,6 @@ export default function SplashPage({ progress }: SplashPageProps) {
         <div className="soft-star st-3">★</div>
 
         <div className="splash-logo">
-          <img src={icon512} alt="logo" />
           <h1>TRUNG TÂM DEMO</h1>
           <span>EDUCATION</span>
         </div>

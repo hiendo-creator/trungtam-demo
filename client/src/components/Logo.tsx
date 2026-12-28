@@ -4,15 +4,6 @@ import { FIRST_NAME, LAST_NAME } from "../constants/info";
 export default function Logo({ type }: { type: string }) {
   return (
     <Link to={"/"} className="d-flex align-items-center text-decoration-none">
-      {/* LOGO IMAGE */}
-      <div className="brand-logo flex-shrink-0 me-2">
-        <img
-          src="/HVEdu-icon-512x512.png" // hoặc import nếu dùng src folder
-          alt="Logo"
-          className="logo-img"
-        />
-      </div>
-
       {/* TEXT */}
       <div className="min-w-0 text-center">
         <div

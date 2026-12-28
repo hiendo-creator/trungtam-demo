@@ -1,7 +1,6 @@
 import { useMemo, useState } from "react";
 import "./ForgotPasswordPage.css";
 import { Link, useNavigate } from "react-router-dom";
-import { icon512 } from "../../constants/info";
 import { validateEmail } from "../../constants/validateEmailPhone";
 import { useLoadingOverLayStore } from "../../zustand";
 import { sendPasswordResetEmail } from "../../firebase/auth";
@@ -22,7 +21,6 @@ const Logo = () => (
       flexDirection: "column",
     }}
   >
-    <img src={icon512} alt="register-logo" />
     <div className="ak-register-logo-text">TRUNG TÂM DEMO</div>
     <div className="ak-register-logo-sub">EDUCATION</div>
   </Link>

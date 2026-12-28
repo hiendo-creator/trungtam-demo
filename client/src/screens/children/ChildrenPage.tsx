@@ -405,7 +405,6 @@ export default function ChildrenPage() {
       <aside className={`home-drawer ${homeMenuOpen ? "show" : ""}`}>
         <div className="home-drawer-header">
           <div className="home-drawer-brand">
-            <img src={icon512} alt="Trung tâm Demo" />
             <div>
               <strong>TRUNG TÂM DEMO</strong>
               <span>EDUCATION</span>

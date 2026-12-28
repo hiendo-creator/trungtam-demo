@@ -5,7 +5,7 @@ import {
   handleToastError,
   handleToastSuccess,
 } from "../../constants/handleToast";
-import { icon512, loginImg } from "../../constants/info";
+import { loginImg } from "../../constants/info";
 import { validateEmail } from "../../constants/validateEmailPhone";
 import { functions } from "../../firebase.config";
 import { useLoadingOverLayStore } from "../../zustand";
@@ -22,7 +22,6 @@ const Logo = () => (
       flexDirection: "column",
     }}
   >
-    <img src={icon512} alt="register-logo" />
     <div className="ak-register-logo-text">TRUNG TÂM DEMO</div>
     <div className="ak-register-logo-sub">EDUCATION</div>
   </Link>

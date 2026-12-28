@@ -493,8 +493,6 @@ export default function Dashboard() {
 
       <aside className={`ak-sidebar ${sidebarOpen ? "show" : ""}`}>
         <Link to="/app" className="logo-box">
-          {/* <div className="logo-circle"><i className="bi bi-stars" /></div> */}
-          <img src={icon512} alt="Trung tâm Demo" />
           <h2>TRUNG TÂM DEMO</h2>
           <span>EDUCATION</span>
         </Link>

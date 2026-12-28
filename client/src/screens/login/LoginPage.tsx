@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { signInWithEmailAndPassword } from "../../firebase/auth";
-import { icon512, loginImg } from "../../constants/info";
+import { loginImg } from "../../constants/info";
 import "./LoginPage.css";
 import { auth, IS_LOCAL_MODE } from "../../firebase.config";
 import { Link } from "react-router-dom";
@@ -13,7 +13,6 @@ import { isParentEmail, loginIdToEmail } from "../../parent/parentAccount";
 
 const Logo = () => (
   <div className="ak-login-logo">
-    <img src={icon512} alt="login-logo" />
     <div className="ak-login-logo-text">TRUNG TÂM DEMO</div>
     <div className="ak-login-logo-sub">EDUCATION</div>
   </div>

@@ -1,6 +1,5 @@
 import { ReactNode, useEffect, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
-import { icon192 } from "../../constants/info";
 import { useUserStore } from "../../zustand";
 import { SiteHome } from "../siteTypes";
 import { canEditContent } from "../permissions";
@@ -92,7 +91,6 @@ export default function PublicLayout({
       <header className={`pub-header ${scrolled || !onHome ? "is-solid" : ""}`}>
         <div className="pub-container pub-header-row">
           <Link to="/" className="pub-brand" aria-label="Trang chủ Trung tâm Demo">
-            <img src={icon192} alt="" width={44} height={44} />
             <span>
               <strong>Trung tâm Demo</strong>
               <small>Giáo dục Hòa nhập</small>
@@ -136,7 +134,6 @@ export default function PublicLayout({
       <footer className="pub-footer">
         <div className="pub-container pub-footer-grid">
           <div className="pub-footer-brand">
-            <img src={icon192} alt="Logo Trung tâm Demo" width={64} height={64} loading="lazy" />
             <p>
               <strong>Trung tâm Hỗ trợ và Phát triển Giáo dục Hòa nhập Demo</strong>
               <br />

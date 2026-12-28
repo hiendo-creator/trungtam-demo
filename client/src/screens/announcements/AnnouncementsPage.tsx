@@ -1,7 +1,6 @@
 import { FormEvent, useEffect, useMemo, useState } from "react";
 import { Link, Navigate } from "react-router-dom";
 import { handleToastError, handleToastSuccess } from "../../constants/handleToast";
-import { icon192 } from "../../constants/info";
 import { useFirestoreWithMetaCondition } from "../../constants/useFirestoreWithMetaCondition";
 import { ChildrenModel } from "../../models";
 import {
@@ -108,7 +107,6 @@ export default function AnnouncementsPage() {
         <Link to="/app" className="an-back" aria-label="Về trang quản lý">
           <i className="bi bi-arrow-left" />
         </Link>
-        <img src={icon192} alt="" width={36} height={36} />
         <div>
           <h1>Thông báo cho phụ huynh</h1>
           <p>Hiện ở trang "Tổng quan" của cổng phụ huynh. Ghim để luôn ở đầu.</p>

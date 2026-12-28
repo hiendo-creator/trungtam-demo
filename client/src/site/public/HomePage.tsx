@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
-import { icon192 } from "../../constants/info";
 import { SiteGalleryItem, SiteHome, SiteTeamMember, SiteVideo } from "../siteTypes";
 import { cdnImg, youtubeId, youtubeThumb } from "../siteUtils";
 import PostCard from "./PostCard";
@@ -759,7 +758,6 @@ function SocialChannels({ home }: { home: SiteHome }) {
 
               <div className="pub-ch-preview is-fb-preview" aria-hidden="true">
                 <div className="pub-ch-mini-head">
-                  <img src={icon192} alt="" width={36} height={36} />
                   <div>
                     <strong>Trung tâm Demo</strong>
                     <span>
@@ -871,7 +869,6 @@ function SocialChannels({ home }: { home: SiteHome }) {
                   </span>
                 </div>
                 <div className="pub-ch-mini-head">
-                  <img src={icon192} alt="" width={32} height={32} />
                   <div>
                     <strong>Trung tâm Demo</strong>
                     <span>Kênh video hướng dẫn & kiến thức</span>

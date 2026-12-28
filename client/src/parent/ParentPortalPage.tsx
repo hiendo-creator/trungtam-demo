@@ -559,7 +559,6 @@ export default function ParentPortalPage() {
     <div className="pp-page">
       <header className="pp-header">
         <div className="pp-header-row">
-          <img className="pp-logo" src={icon192} alt="Trung tâm Demo" width={40} height={40} />
           <div className="pp-header-title">
             <small>Cổng phụ huynh · Trung tâm Demo</small>
             <strong>{data.account.displayName || "Phụ huynh"}</strong>
