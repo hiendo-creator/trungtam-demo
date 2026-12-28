@@ -1,0 +1,17 @@
+{
+  "name": "hvedu-migration-scripts",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "migrate": "node migrate_v1.js",
+    "upload-avatars": "node upload_avatars_storage.js",
+    "bank:dry-run": "node import_target_bank_v2.js",
+    "bank:apply": "node import_target_bank_v2.js --apply",
+    "bank:test": "node import_target_bank_v2.js --self-test"
+  },
+  "dependencies": {
+    "cloudinary": "^2.5.1",
+    "dotenv": "^16.4.7",
+    "firebase-admin": "^13.0.0"
+  }
+}

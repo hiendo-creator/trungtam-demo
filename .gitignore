@@ -1,0 +1,39 @@
+# Dependencies
+node_modules/
+client/node_modules/
+firebase/functions/node_modules/
+firebase/scripts/node_modules/
+
+# Production & build outputs
+client/build/
+firebase/functions/lib/
+.vercel/
+.firebase/
+
+# Local environment & secrets (KHÔNG BAO GIỜ PUSH LÊN GIT)
+.env
+.env.local
+.env.*.local
+client/.env
+client/.env.local
+client/.env.*.local
+firebase/scripts/.env
+**/serviceAccountKey.json
+**/*firebase-adminsdk*.json
+
+# Private backup data & local test seed (KHÔNG ĐẨY LÊN GITHUB / VERCEL PUBLIC)
+client/public/local-seed.json
+client/public/local-avatars/
+firebase/firestore/HVEDU_Firestore_Full.json
+avatars_2026-11-30_15_34/
+*.rar
+*.zip
+
+# Logs & OS files
+npm-debug.log*
+yarn-debug.log*
+.DS_Store
+Thumbs.db
+
+# Target bank data built from the center Excel (private material, stays on this machine)
+firebase/scripts/data/

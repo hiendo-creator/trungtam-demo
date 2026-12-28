@@ -1,0 +1,16 @@
+rules_version = '2';
+
+service firebase.storage {
+  match /b/{bucket}/o {
+    // Ảnh đại diện được upload qua Cloud Functions (Admin SDK) đã kiểm tra quyền chặt chẽ
+    // và truy cập hiển thị qua download token của Firebase Storage.
+    match /avatars/{folder}/{fileId} {
+      allow read: if request.auth != null;
+      allow write: if false;
+    }
+
+    match /{allPaths=**} {
+      allow read, write: if false;
+    }
+  }
+}

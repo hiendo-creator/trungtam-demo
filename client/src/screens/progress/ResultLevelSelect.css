@@ -1,0 +1,40 @@
+.result-level-select {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-top: 8px;
+  width: 100%;
+}
+.result-level-select > span {
+  font-size: 12px;
+  font-weight: 700;
+  color: #475569;
+}
+.result-level-select select {
+  width: 100%;
+  height: 38px;
+  padding: 0 10px;
+  border: 1px solid #d6dee8;
+  border-radius: 10px;
+  background: #fff;
+  color: #10233f;
+  font-size: 13px;
+  font-weight: 600;
+}
+.result-level-select.missing select {
+  border-color: #d92d20;
+  box-shadow: 0 0 0 3px rgba(217, 45, 32, 0.12);
+}
+.result-level-select.missing > span::after {
+  content: " — chưa chọn";
+  color: #d92d20;
+}
+.result-level-select.lv-1 select { border-left: 4px solid #f59e0b; }
+.result-level-select.lv-2 select { border-left: 4px solid #b7e4c7; }
+.result-level-select.lv-3 select { border-left: 4px solid #74c69d; }
+.result-level-select.lv-4 select { border-left: 4px solid #40a86e; }
+.result-level-select.lv-5 select { border-left: 4px solid #11703f; }
+.result-level-select select:disabled {
+  background: #f8fafc;
+  cursor: not-allowed;
+}

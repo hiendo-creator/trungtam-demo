@@ -1,0 +1,18 @@
+{
+  "rules": {
+    "status": {
+      ".read": "auth != null && auth.token.parent != true",
+      "$uid": {
+        ".write": "auth != null && auth.uid == $uid && auth.token.parent != true"
+      }
+    },
+    "viewingChildren": {
+      ".read": "auth != null && auth.token.parent != true",
+      "$childId": {
+        "$uid": {
+          ".write": "auth != null && auth.uid == $uid && auth.token.parent != true"
+        }
+      }
+    }
+  }
+}

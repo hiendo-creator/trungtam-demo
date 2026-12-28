@@ -1,0 +1,3 @@
+# Trung tâm Hỗ trợ Phát triển Giáo dục Hòa nhập Demo
+
+> Phiên bản hệ thống quản lý giáo dục hòa nhập dùng thử dành cho các trung tâm can thiệp sớm.
