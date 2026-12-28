@@ -12,7 +12,7 @@ export const FIRST_NAME = "TRUNG TÂM HỖ TRỢ VÀ PHÁT TRIỂN GIÁO DỤC H
 export const LAST_NAME = "TRUNG TÂM DEMO";
 export const activeCategoryDefault = "Jx8XkpdlcZXrrzFH6bQX";
 export const indexedDBName = "TrungTamDemo";
-export const ADMINID = "ADMIN_DEMO_UID";
+export const ADMINID = "BxC5B8WEaPUKhXcxwbQeWzSwadF2";
 
 // UI uses the WebP copies; the PNGs stay for the manifest, share previews and Word exports.
 export const icon512 = "/icons/HVEdu-icon-512x512.webp";
