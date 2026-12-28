@@ -36,6 +36,13 @@ export const menuItems = [
     subTitle: "Kết quả theo lĩnh vực, so sánh từng tháng",
   },
   {
+    label: "Thư viện học tập",
+    icon: "bi-collection-play",
+    navigate: "thu-vien",
+    title: "Thư viện học tập",
+    subTitle: "Ảnh, video học mỗi ngày chia sẻ cùng phụ huynh",
+  },
+  {
     label: "Phụ huynh",
     icon: "bi-people",
     navigate: "phu-huynh",

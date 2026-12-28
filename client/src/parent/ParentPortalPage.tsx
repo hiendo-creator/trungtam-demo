@@ -6,6 +6,7 @@ import { DEFAULT_INTERVENTIONS, levelScore } from "../constants/progress";
 import { auth } from "../firebase.config";
 import { EmailAuthProvider, reauthenticateWithCredential, signOut, updatePassword } from "../firebase/auth";
 import HomeworkCard from "./HomeworkCard";
+import MediaLibraryView from "./MediaLibraryView";
 import MessageThread from "./MessageThread";
 import {
   Announcement,
@@ -23,10 +24,11 @@ import {
 import ParentProgress, { usePortalProgress } from "./ParentProgress";
 import "./parent.css";
 
-type Tab = "home" | "plans" | "reports" | "progress" | "homework" | "chat";
+type Tab = "home" | "plans" | "reports" | "progress" | "library" | "homework" | "chat";
 
 const TABS: { id: Tab; label: string; icon: string }[] = [
   { id: "home", label: "Tổng quan", icon: "bi-house-heart" },
+  { id: "library", label: "Thư viện", icon: "bi-collection-play" },
   { id: "reports", label: "Báo cáo", icon: "bi-clipboard2-data" },
   { id: "progress", label: "Tiến bộ", icon: "bi-graph-up-arrow" },
   { id: "plans", label: "Kế hoạch", icon: "bi-calendar2-check" },
@@ -125,6 +127,12 @@ function HomeTab({
   return (
     <div className="pp-home">
       <div className="pp-tiles">
+        <button type="button" className="pp-tile is-blue" onClick={() => go("library")}>
+          <i className="bi bi-collection-play" />
+          <span>Thư viện học tập</span>
+          <strong>{(data.media || []).length ? `${(data.media || []).length} ảnh & video` : "Chưa có"}</strong>
+          {(data.media || [])[0] && <em>Cập nhật {formatDate((data.media || [])[0].createAt)}</em>}
+        </button>
         <button type="button" className="pp-tile is-blue" onClick={() => go(latestReport ? "reports" : "progress")}>
           <i className="bi bi-clipboard2-data" />
           <span>Báo cáo mới nhất</span>
@@ -616,6 +624,20 @@ export default function ParentPortalPage() {
 
       <main className="pp-main">
         {tab === "home" && <HomeTab data={data} go={go} />}
+        {tab === "library" && (
+          <section className="pp-card">
+            <h3>
+              <i className="bi bi-collection-play" /> Thư viện học tập của bé
+            </h3>
+            <p className="pp-muted" style={{ marginBottom: 14 }}>
+              Hình ảnh và video các buổi học hằng ngày do giáo viên chia sẻ riêng cho gia đình.
+            </p>
+            <MediaLibraryView
+              items={data.media || []}
+              emptyText="Giáo viên chưa đăng hình ảnh hay video nào. Khi có khoảnh khắc học tập mới, ba mẹ sẽ xem được ngay tại đây!"
+            />
+          </section>
+        )}
         {tab === "plans" && <PlansTab data={data} onAsk={(ref) => go("chat", ref)} />}
         {tab === "reports" && <ReportsTab data={data} levelNames={levelNames} onAsk={(ref) => go("chat", ref)} />}
         {tab === "progress" && <ParentProgress data={data} levelNames={levelNames} />}

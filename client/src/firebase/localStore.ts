@@ -904,6 +904,34 @@ const childHomeworksL = (db: CollectionMap, childId: string) =>
     .filter(([, d]) => d.childId === childId)
     .map(([id, d]) => shapeHomeworkL(id, d))
     .sort(byCreateDescL);
+const shapeChildMediaL = (id: string, d: any) => ({
+  id,
+  childId: d.childId || "",
+  kind: d.kind || "image",
+  source: d.source || "upload",
+  provider: d.provider || "local",
+  url: d.url || "",
+  rawUrl: d.rawUrl || "",
+  thumbUrl: d.thumbUrl || "",
+  publicId: d.publicId || "",
+  storageKey: d.storageKey || "",
+  title: d.title || "",
+  note: d.note || "",
+  date: d.date || "",
+  bytes: Number(d.bytes) || 0,
+  duration: Number(d.duration) || 0,
+  width: Number(d.width) || 0,
+  height: Number(d.height) || 0,
+  authorId: d.authorId || "",
+  authorName: d.authorName || "",
+  createAt: msOf(d.createAt),
+  updateAt: msOf(d.updateAt),
+});
+const childMediaL = (db: CollectionMap, childId: string) =>
+  Object.entries(db.childMedia || {})
+    .filter(([, d]) => d.childId === childId)
+    .map(([id, d]) => shapeChildMediaL(id, d))
+    .sort((a, b) => (b.date || "").localeCompare(a.date || "") || b.createAt - a.createAt);
 const childAnnouncementsL = (db: CollectionMap, childId: string) =>
   Object.entries(db.announcements || {})
     .filter(([, d]) => d.audience === "all" || (d.childIds || []).includes(childId))
@@ -1022,6 +1050,7 @@ function buildParentPortalL(db: CollectionMap, uid: string, account: any) {
     homeworks: childHomeworksL(db, childId),
     messages: childMessagesL(db, childId),
     announcements: childAnnouncementsL(db, childId),
+    media: childMediaL(db, childId),
   };
 }
 
@@ -2111,6 +2140,80 @@ export async function invokeLocalFunction(name: string, payload: any = {}) {
       const exists = Boolean(db.announcements?.[id]);
       if (exists) await localDeleteDoc("announcements", id);
       return { data: { success: true, deleted: { announcements: exists ? 1 : 0 } } };
+    }
+
+    case "childMediaList": {
+      const child = childOrThrowL(db, payload?.childId);
+      if (!canSeeChildL({ ...currentUser, id: uid }, child)) {
+        throw fnError("permission-denied", "Bạn không phụ trách bé này.");
+      }
+      return {
+        data: {
+          success: true,
+          items: childMediaL(db, child.id),
+          canEdit: canTeachChildL({ ...currentUser, id: uid }, child),
+          storageProvider: "local",
+        },
+      };
+    }
+
+    case "childMediaSignUpload": {
+      const child = childOrThrowL(db, payload?.childId);
+      if (!canTeachChildL({ ...currentUser, id: uid }, child)) {
+        throw fnError("permission-denied", "Chỉ giáo viên phụ trách hoặc admin được tải ảnh/video.");
+      }
+      return { data: { success: true, provider: "local", method: "LOCAL" } };
+    }
+
+    case "childMediaSave": {
+      const p = payload || {};
+      const child = childOrThrowL(db, p.childId);
+      if (!canTeachChildL({ ...currentUser, id: uid }, child)) {
+        throw fnError("permission-denied", "Chỉ giáo viên phụ trách hoặc admin được lưu thư viện học tập.");
+      }
+      const today = new Date().toISOString().slice(0, 10);
+      const fields = {
+        kind: p.kind || "image",
+        source: p.source === "link" ? "link" : "upload",
+        provider: p.provider || "local",
+        url: String(p.url || ""),
+        rawUrl: String(p.rawUrl || p.url || ""),
+        thumbUrl: String(p.thumbUrl || ""),
+        publicId: cleanTextL(p.publicId, 300),
+        storageKey: cleanTextL(p.storageKey, 400),
+        title: cleanTextL(p.title, 200),
+        note: cleanTextL(p.note, 2000),
+        date: cleanDayL(p.date) || today,
+        bytes: Math.max(0, Number(p.bytes) || 0),
+        duration: Math.max(0, Number(p.duration) || 0),
+        width: Math.max(0, Number(p.width) || 0),
+        height: Math.max(0, Number(p.height) || 0),
+        updateAt: LocalTimestamp.now(),
+        updateById: uid,
+      };
+      if (p.id) {
+        const cur = db.childMedia?.[String(p.id)];
+        if (!cur || cur.childId !== child.id) throw fnError("not-found", "Không tìm thấy mục trong thư viện của bé.");
+        const edit = { title: fields.title, note: fields.note, date: fields.date, updateAt: fields.updateAt, updateById: uid };
+        await localUpdateDoc("childMedia", String(p.id), edit);
+        return { data: { success: true, item: shapeChildMediaL(String(p.id), { ...cur, ...edit }) } };
+      }
+      const id = genId();
+      const data = { ...fields, childId: child.id, authorId: uid, authorName: currentUser?.fullName || "Giáo viên", createAt: LocalTimestamp.now() };
+      await localSetDoc("childMedia", id, data);
+      return { data: { success: true, item: shapeChildMediaL(id, data) } };
+    }
+
+    case "childMediaDelete": {
+      const id = String(payload?.id || "");
+      const cur = db.childMedia?.[id];
+      if (!cur) return { data: { success: true, deleted: { childMedia: 0 } } };
+      const child = childOrThrowL(db, cur.childId);
+      if (!canTeachChildL({ ...currentUser, id: uid }, child)) {
+        throw fnError("permission-denied", "Chỉ giáo viên phụ trách hoặc admin được xoá mục này.");
+      }
+      await localDeleteDoc("childMedia", id);
+      return { data: { success: true, deleted: { childMedia: 1 } } };
     }
 
     default:

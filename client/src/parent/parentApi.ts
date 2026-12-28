@@ -98,6 +98,43 @@ export type PortalReport = {
   rows: PortalReportRow[];
 };
 
+export type ChildMediaKind = "image" | "video" | "youtube" | "gdrive";
+
+export type ChildMediaItem = {
+  id: string;
+  childId: string;
+  kind: ChildMediaKind;
+  source: "upload" | "link";
+  provider: "cloudinary" | "r2" | "youtube" | "gdrive" | "local";
+  url: string;
+  rawUrl: string;
+  thumbUrl: string;
+  publicId: string;
+  storageKey: string;
+  title: string;
+  note: string;
+  /** yyyy-mm-dd */
+  date: string;
+  bytes: number;
+  duration: number;
+  width: number;
+  height: number;
+  authorId: string;
+  authorName: string;
+  createAt: number;
+  updateAt: number;
+};
+
+export type ChildMediaSignRes = {
+  success: boolean;
+  provider: "cloudinary" | "r2" | "local";
+  method: "POST" | "PUT" | "LOCAL";
+  uploadUrl?: string;
+  publicUrl?: string;
+  storageKey?: string;
+  fields?: Record<string, string>;
+};
+
 export type ParentPortalData = {
   account: ParentAccount;
   child: {
@@ -117,6 +154,7 @@ export type ParentPortalData = {
   homeworks: Homework[];
   messages: ParentMessage[];
   announcements: Announcement[];
+  media: ChildMediaItem[];
 };
 
 export type ParentHubData = {
@@ -173,6 +211,40 @@ export const saveAnnouncement = (data: {
 export const deleteAnnouncement = (id: string) =>
   call<{ success: boolean; deleted: { announcements?: number } }>("announcementDelete", { id });
 
+// ---- child learning library ("Thư viện học tập")
+export const listChildMedia = (childId: string) =>
+  call<{ success: boolean; items: ChildMediaItem[]; canEdit: boolean; storageProvider: string }>("childMediaList", {
+    childId,
+  });
+export const signChildMediaUpload = (data: {
+  childId: string;
+  kind: "image" | "video";
+  fileName?: string;
+  mimeType?: string;
+  bytes?: number;
+}) => call<ChildMediaSignRes>("childMediaSignUpload", data);
+export const saveChildMedia = (data: {
+  childId: string;
+  id?: string;
+  kind: ChildMediaKind;
+  source: "upload" | "link";
+  provider: string;
+  url: string;
+  rawUrl?: string;
+  thumbUrl?: string;
+  publicId?: string;
+  storageKey?: string;
+  title?: string;
+  note?: string;
+  date?: string;
+  bytes?: number;
+  duration?: number;
+  width?: number;
+  height?: number;
+}) => call<{ success: boolean; item: ChildMediaItem }>("childMediaSave", data);
+export const deleteChildMedia = (id: string) =>
+  call<{ success: boolean; deleted: { childMedia?: number } }>("childMediaDelete", { id });
+
 // ---- display helpers
 export const formatDateTime = (ms: number) =>
   ms
@@ -201,6 +273,22 @@ export const youtubeIdOf = (url: string): string | null => {
       url || "",
     );
   return m ? m[1] : null;
+};
+
+/** Google Drive file id from /file/d/<id>, open?id=<id>, uc?id=<id>. */
+export const googleDriveIdOf = (url: string): string | null => {
+  const s = url || "";
+  if (!/drive\.google\.com/i.test(s)) return null;
+  const m =
+    /\/file\/d\/([A-Za-z0-9_-]{10,})/.exec(s) ||
+    /[?&]id=([A-Za-z0-9_-]{10,})/.exec(s);
+  return m ? m[1] : null;
+};
+
+export const formatBytes = (bytes: number) => {
+  if (!bytes) return "";
+  if (bytes < 1024 * 1024) return `${Math.max(1, Math.round(bytes / 1024))} KB`;
+  return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
 };
 
 export const errorText = (err: any, fallback: string) => (err && err.message) || fallback;

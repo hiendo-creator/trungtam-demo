@@ -12,6 +12,7 @@
 
 const admin = require("firebase-admin");
 const cloudinary = require("cloudinary").v2;
+const crypto = require("crypto");
 
 function getAdminApp() {
   if (admin.apps.length > 0) return admin.app();
@@ -475,6 +476,142 @@ async function listChildHomeworks(db, childId) {
   return snap.docs.map((d) => shapeHomework(d.id, d.data())).sort(byCreateDesc);
 }
 
+// ---------------------------------------------------------------------------
+// Learning Library ("Thư viện học tập" — childMedia collection)
+// Supports: direct upload (Cloudinary now, Cloudflare R2 automatically when
+// R2_* env vars are set) + external links (YouTube, Google Drive).
+// ---------------------------------------------------------------------------
+
+function hasR2Config() {
+  return Boolean(
+    process.env.R2_ACCOUNT_ID &&
+      process.env.R2_ACCESS_KEY_ID &&
+      process.env.R2_SECRET_ACCESS_KEY &&
+      process.env.R2_BUCKET &&
+      process.env.R2_PUBLIC_URL,
+  );
+}
+
+const r2Hmac = (key, msg) => crypto.createHmac("sha256", key).update(msg).digest();
+const r2Sha256 = (msg) => crypto.createHash("sha256").update(msg).digest("hex");
+const r2EncodePath = (key) => key.split("/").map(encodeURIComponent).join("/");
+
+function signR2Request({ method, key, contentType, expiresIn = 900, presign = false }) {
+  const accountId = process.env.R2_ACCOUNT_ID.trim();
+  const accessKeyId = process.env.R2_ACCESS_KEY_ID.trim();
+  const secretAccessKey = process.env.R2_SECRET_ACCESS_KEY.trim();
+  const bucket = process.env.R2_BUCKET.trim();
+  const host = `${accountId}.r2.cloudflarestorage.com`;
+  const canonicalUri = `/${encodeURIComponent(bucket)}/${r2EncodePath(key)}`;
+  const now = new Date();
+  const amzDate = now.toISOString().replace(/[:-]|\.\d{3}/g, "");
+  const dateStamp = amzDate.slice(0, 8);
+  const scope = `${dateStamp}/auto/s3/aws4_request`;
+  const signingKey = r2Hmac(
+    r2Hmac(r2Hmac(r2Hmac("AWS4" + secretAccessKey, dateStamp), "auto"), "s3"),
+    "aws4_request",
+  );
+
+  if (presign) {
+    const query = [
+      ["X-Amz-Algorithm", "AWS4-HMAC-SHA256"],
+      ["X-Amz-Credential", `${accessKeyId}/${scope}`],
+      ["X-Amz-Date", amzDate],
+      ["X-Amz-Expires", String(expiresIn)],
+      ["X-Amz-SignedHeaders", "host"],
+    ]
+      .map(([k, v]) => `${encodeURIComponent(k)}=${encodeURIComponent(v)}`)
+      .join("&");
+    const canonicalReq = [method, canonicalUri, query, `host:${host}\n`, "host", "UNSIGNED-PAYLOAD"].join("\n");
+    const stringToSign = ["AWS4-HMAC-SHA256", amzDate, scope, r2Sha256(canonicalReq)].join("\n");
+    const signature = crypto.createHmac("sha256", signingKey).update(stringToSign).digest("hex");
+    return `https://${host}${canonicalUri}?${query}&X-Amz-Signature=${signature}`;
+  }
+
+  const payloadHash = r2Sha256("");
+  const headers = { host, "x-amz-content-sha256": payloadHash, "x-amz-date": amzDate };
+  if (contentType) headers["content-type"] = contentType;
+  const sortedKeys = Object.keys(headers).sort();
+  const canonicalHeaders = sortedKeys.map((k) => `${k}:${headers[k]}\n`).join("");
+  const signedHeaders = sortedKeys.join(";");
+  const canonicalReq = [method, canonicalUri, "", canonicalHeaders, signedHeaders, payloadHash].join("\n");
+  const stringToSign = ["AWS4-HMAC-SHA256", amzDate, scope, r2Sha256(canonicalReq)].join("\n");
+  const signature = crypto.createHmac("sha256", signingKey).update(stringToSign).digest("hex");
+  return {
+    url: `https://${host}${canonicalUri}`,
+    headers: {
+      "x-amz-content-sha256": payloadHash,
+      "x-amz-date": amzDate,
+      Authorization: `AWS4-HMAC-SHA256 Credential=${accessKeyId}/${scope}, SignedHeaders=${signedHeaders}, Signature=${signature}`,
+    },
+  };
+}
+
+async function deleteR2Object(storageKey) {
+  if (!storageKey || !hasR2Config()) return;
+  const req = signR2Request({ method: "DELETE", key: storageKey });
+  await fetch(req.url, { method: "DELETE", headers: req.headers }).catch((e) =>
+    console.warn("[deleteR2Object]", e && e.message),
+  );
+}
+
+function optimizeCloudinaryMediaUrls(kind, secureUrl, publicId) {
+  if (!secureUrl || !secureUrl.includes("res.cloudinary.com")) {
+    return { url: secureUrl || "", thumbUrl: "" };
+  }
+  if (kind === "video") {
+    const url = secureUrl.includes("/video/upload/")
+      ? secureUrl.replace("/video/upload/", "/video/upload/c_limit,w_720,q_auto:eco,vc_auto,f_mp4/")
+      : secureUrl;
+    const thumbUrl = secureUrl.includes("/video/upload/")
+      ? secureUrl
+          .replace("/video/upload/", "/video/upload/so_1,w_640,c_limit,q_auto,f_jpg/")
+          .replace(/\.[a-z0-9]+(\?.*)?$/i, ".jpg")
+      : "";
+    return { url, thumbUrl };
+  }
+  const url = secureUrl.includes("/image/upload/")
+    ? secureUrl.replace("/image/upload/", "/image/upload/c_limit,w_1280,q_auto:good,f_auto/")
+    : secureUrl;
+  const thumbUrl = secureUrl.includes("/image/upload/")
+    ? secureUrl.replace("/image/upload/", "/image/upload/c_limit,w_640,q_auto:good,f_auto/")
+    : secureUrl;
+  return { url, thumbUrl };
+}
+
+function shapeChildMedia(id, d) {
+  return {
+    id,
+    childId: d.childId || "",
+    kind: d.kind || "image",
+    source: d.source || "upload",
+    provider: d.provider || "cloudinary",
+    url: d.url || "",
+    rawUrl: d.rawUrl || "",
+    thumbUrl: d.thumbUrl || "",
+    publicId: d.publicId || "",
+    storageKey: d.storageKey || "",
+    title: d.title || "",
+    note: d.note || "",
+    date: d.date || "",
+    bytes: Number(d.bytes) || 0,
+    duration: Number(d.duration) || 0,
+    width: Number(d.width) || 0,
+    height: Number(d.height) || 0,
+    authorId: d.authorId || "",
+    authorName: d.authorName || "",
+    createAt: toMillis(d.createAt),
+    updateAt: toMillis(d.updateAt),
+  };
+}
+
+const byMediaDesc = (a, b) => (b.date || "").localeCompare(a.date || "") || b.createAt - a.createAt;
+
+async function listChildMedia(db, childId) {
+  const snap = await db.collection("childMedia").where("childId", "==", childId).get();
+  return snap.docs.map((d) => shapeChildMedia(d.id, d.data())).sort(byMediaDesc);
+}
+
 async function listChildAnnouncements(db, childId) {
   const [all, mine] = await Promise.all([
     db.collection("announcements").where("audience", "==", "all").get(),
@@ -506,7 +643,7 @@ async function buildParentPortal(db, account) {
   const childId = account.childId;
   const child = await loadChildOrThrow(db, childId);
   const byChild = (col) => db.collection(col).where("childId", "==", childId).get();
-  const [plansS, planTasksS, reportsS, reportTasksS, fieldsS, interventionsS, teacherSnaps, homeworks, messages, announcements] =
+  const [plansS, planTasksS, reportsS, reportTasksS, fieldsS, interventionsS, teacherSnaps, homeworks, messages, announcements, media] =
     await Promise.all([
       byChild("plans"),
       byChild("planTasks"),
@@ -518,6 +655,7 @@ async function buildParentPortal(db, account) {
       listChildHomeworks(db, childId),
       listChildMessages(db, childId),
       listChildAnnouncements(db, childId),
+      listChildMedia(db, childId),
     ]);
 
   const userName = new Map(teacherSnaps.filter((d) => d.exists).map((d) => [d.id, d.data().fullName || ""]));
@@ -644,6 +782,7 @@ async function buildParentPortal(db, account) {
     homeworks,
     messages,
     announcements,
+    media,
   };
 }
 
@@ -1506,7 +1645,7 @@ async function handleFunction(name, payload, ctx) {
       snaps.forEach((snap) => snap.docs.forEach((d) => ops.push({ type: "delete", ref: d.ref })));
 
       // Parent portal data of the child (no Meta: only read through /api/fn).
-      const parentCols = ["parentAccounts", "parentMessages", "homeworks"];
+      const parentCols = ["parentAccounts", "parentMessages", "homeworks", "childMedia"];
       const parentSnaps = await Promise.all(
         parentCols.map((col) => db.collection(col).where("childId", "==", childId).get())
       );
@@ -2050,6 +2189,183 @@ async function handleFunction(name, payload, ctx) {
       const snap = await ref.get();
       if (snap.exists) await ref.delete();
       return { success: true, deleted: { announcements: snap.exists ? 1 : 0 } };
+    }
+
+    case "childMediaList": {
+      const child = await loadChildOrThrow(db, (payload || {}).childId);
+      if (!canSeeChildDoc(currentUser, child)) {
+        throw createApiError("permission-denied", "Bạn không phụ trách bé này.", 403);
+      }
+      const items = await listChildMedia(db, child.id);
+      return {
+        success: true,
+        items,
+        canEdit: canTeachChildDoc(currentUser, child),
+        storageProvider: hasR2Config() ? "r2" : "cloudinary",
+      };
+    }
+
+    case "childMediaSignUpload": {
+      const p = payload || {};
+      const child = await loadChildOrThrow(db, p.childId);
+      if (!canTeachChildDoc(currentUser, child)) {
+        throw createApiError("permission-denied", "Chỉ giáo viên phụ trách hoặc admin được tải ảnh/video.", 403);
+      }
+      const kind = p.kind === "video" ? "video" : "image";
+      const maxBytes = kind === "video" ? 65 * 1024 * 1024 : 10 * 1024 * 1024;
+      const bytes = Number(p.bytes) || 0;
+      if (bytes > maxBytes) {
+        throw createApiError(
+          "invalid-argument",
+          kind === "video" ? "Video tối đa 60 MB để tối ưu tốc độ tải và chi phí." : "Ảnh quá lớn (tối đa 10 MB).",
+        );
+      }
+
+      if (hasR2Config()) {
+        const rawExt = String(p.fileName || "")
+          .split(".")
+          .pop()
+          .toLowerCase()
+          .replace(/[^a-z0-9]/g, "")
+          .slice(0, 6);
+        const ext = rawExt || (kind === "video" ? "mp4" : "webp");
+        const storageKey = `children/${child.id}/media/${Date.now()}_${crypto.randomBytes(6).toString("hex")}.${ext}`;
+        const uploadUrl = signR2Request({ method: "PUT", key: storageKey, presign: true, expiresIn: 900 });
+        const publicBase = process.env.R2_PUBLIC_URL.trim().replace(/\/+$/, "");
+        return {
+          success: true,
+          provider: "r2",
+          method: "PUT",
+          uploadUrl,
+          publicUrl: `${publicBase}/${storageKey}`,
+          storageKey,
+        };
+      }
+
+      configureCloudinary();
+      const cloudName = process.env.CLOUDINARY_CLOUD_NAME;
+      const apiKey = process.env.CLOUDINARY_API_KEY;
+      const apiSecret = process.env.CLOUDINARY_API_SECRET;
+      const timestamp = Math.floor(Date.now() / 1000);
+      const folder = `TrungTamDemo/children/${child.id}/media`;
+      const paramsToSign = { folder, timestamp };
+      const signature = cloudinary.utils.api_sign_request(paramsToSign, apiSecret);
+      return {
+        success: true,
+        provider: "cloudinary",
+        method: "POST",
+        uploadUrl: `https://api.cloudinary.com/v1_1/${cloudName}/${kind}/upload`,
+        fields: {
+          api_key: apiKey,
+          timestamp: String(timestamp),
+          signature,
+          folder,
+        },
+      };
+    }
+
+    case "childMediaSave": {
+      const p = payload || {};
+      const child = await loadChildOrThrow(db, p.childId);
+      if (!canTeachChildDoc(currentUser, child)) {
+        throw createApiError("permission-denied", "Chỉ giáo viên phụ trách hoặc admin được lưu thư viện học tập.", 403);
+      }
+      const kind = ["image", "video", "youtube", "gdrive"].includes(p.kind) ? p.kind : "";
+      if (!kind) throw createApiError("invalid-argument", "Loại nội dung không hợp lệ.");
+      const source = p.source === "link" ? "link" : "upload";
+      const provider = ["cloudinary", "r2", "youtube", "gdrive"].includes(p.provider)
+        ? p.provider
+        : source === "link"
+          ? kind === "youtube"
+            ? "youtube"
+            : "gdrive"
+          : "cloudinary";
+      const rawUrl = cleanLink(p.rawUrl || p.url);
+      if (!rawUrl) throw createApiError("invalid-argument", "Đường dẫn không hợp lệ (cần bắt đầu bằng http/https).");
+
+      let url = rawUrl;
+      let thumbUrl = cleanLink(p.thumbUrl || "");
+      if (provider === "cloudinary") {
+        const opt = optimizeCloudinaryMediaUrls(kind, rawUrl, p.publicId);
+        url = opt.url;
+        if (!thumbUrl) thumbUrl = opt.thumbUrl;
+      }
+
+      const today = new Date().toISOString().slice(0, 10);
+      const fields = {
+        kind,
+        source,
+        provider,
+        url,
+        rawUrl,
+        thumbUrl,
+        publicId: cleanText(p.publicId, 300),
+        storageKey: cleanText(p.storageKey, 400),
+        title: cleanText(p.title, 200),
+        note: cleanText(p.note, 2000),
+        date: cleanDay(p.date) || today,
+        bytes: Math.max(0, Number(p.bytes) || 0),
+        duration: Math.max(0, Number(p.duration) || 0),
+        width: Math.max(0, Number(p.width) || 0),
+        height: Math.max(0, Number(p.height) || 0),
+        updateAt: FieldValue.serverTimestamp(),
+        updateById: uid,
+      };
+
+      if (p.id) {
+        const ref = db.collection("childMedia").doc(String(p.id));
+        const snap = await ref.get();
+        if (!snap.exists || snap.data().childId !== child.id) {
+          throw createApiError("not-found", "Không tìm thấy mục trong thư viện của bé.", 404);
+        }
+        const editFields = {
+          title: fields.title,
+          note: fields.note,
+          date: fields.date,
+          updateAt: fields.updateAt,
+          updateById: uid,
+        };
+        await ref.update(editFields);
+        return {
+          success: true,
+          item: shapeChildMedia(snap.id, { ...snap.data(), ...editFields, updateAt: Date.now() }),
+        };
+      }
+
+      const ref = db.collection("childMedia").doc();
+      const data = {
+        ...fields,
+        childId: child.id,
+        authorId: uid,
+        authorName: currentUser.fullName || "Giáo viên",
+        createAt: FieldValue.serverTimestamp(),
+      };
+      await ref.set(data);
+      return {
+        success: true,
+        item: shapeChildMedia(ref.id, { ...data, createAt: Date.now(), updateAt: Date.now() }),
+      };
+    }
+
+    case "childMediaDelete": {
+      const ref = db.collection("childMedia").doc(String((payload || {}).id || ""));
+      const snap = await ref.get();
+      if (!snap.exists) return { success: true, deleted: { childMedia: 0 } };
+      const d = snap.data();
+      const child = await loadChildOrThrow(db, d.childId);
+      if (!canTeachChildDoc(currentUser, child)) {
+        throw createApiError("permission-denied", "Chỉ giáo viên phụ trách hoặc admin được xoá mục này.", 403);
+      }
+      if (d.provider === "cloudinary" && d.publicId) {
+        configureCloudinary();
+        await cloudinary.uploader
+          .destroy(d.publicId, { resource_type: d.kind === "video" ? "video" : "image", invalidate: true })
+          .catch((e) => console.warn("[childMediaDelete] cloudinary", e && e.message));
+      } else if (d.provider === "r2" && d.storageKey) {
+        await deleteR2Object(d.storageKey);
+      }
+      await ref.delete();
+      return { success: true, deleted: { childMedia: 1 } };
     }
 
     default:

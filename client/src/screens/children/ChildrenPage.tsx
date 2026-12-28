@@ -550,6 +550,17 @@ export default function ChildrenPage() {
                 <i className="bi bi-shield-plus" />
                 <span>Tạo tài khoản</span>
               </button>
+              <button
+                type="button"
+                className="home-drawer-item"
+                onClick={() => {
+                  setHomeMenuOpen(false);
+                  navigate("/app/thong-bao");
+                }}
+              >
+                <i className="bi bi-megaphone-fill" />
+                <span>Thông báo phụ huynh</span>
+              </button>
             </>
           )}
         </nav>

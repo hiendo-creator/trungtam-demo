@@ -41,6 +41,7 @@ const ContentAdminPage = lazy(() => import("./screens/site-admin/ContentAdminPag
 // Parent portal (one login per child) + its staff/admin screens.
 const ParentPortalPage = lazy(() => import("./parent/ParentPortalPage"));
 const ParentHubPage = lazy(() => import("./screens/parenthub/ParentHubPage"));
+const ChildLibraryPage = lazy(() => import("./screens/library/ChildLibraryPage"));
 const AnnouncementsPage = lazy(() => import("./screens/announcements/AnnouncementsPage"));
 const PostEditorPage = lazy(() => import("./screens/site-admin/PostEditorPage"));
 
@@ -285,6 +286,7 @@ export default function App() {
           <Route path="report/:id" element={<ReportDetailPage />} />
           <Route path="pending" element={<PendingPage />} />
           <Route path="progress" element={<ProgressPage />} />
+          <Route path="thu-vien" element={<ChildLibraryPage />} />
           <Route path="phu-huynh" element={<ParentHubPage />} />
           <Route path="cart" element={<CartDemoPage />} />
           <Route path="addreport" element={<AddReportPage />} />

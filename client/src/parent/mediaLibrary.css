@@ -1,0 +1,600 @@
+/* Thư viện học tập (shared by staff ChildLibraryPage and ParentPortalPage) */
+
+.ml-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.ml-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.ml-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.ml-pill {
+  border: 1px solid #d7e4f3;
+  background: #fff;
+  color: #35506d;
+  border-radius: 999px;
+  padding: 6px 13px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  transition: all 0.15s ease;
+}
+
+.ml-pill:hover {
+  border-color: #8bb8ea;
+  color: #0058b0;
+}
+
+.ml-pill.is-active {
+  background: #0058b0;
+  border-color: #0058b0;
+  color: #fff;
+}
+
+.ml-search {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: #fff;
+  border: 1px solid #d7e4f3;
+  border-radius: 10px;
+  padding: 6px 11px;
+  min-width: 210px;
+}
+
+.ml-search i {
+  color: #6c84a0;
+  font-size: 14px;
+}
+
+.ml-search input {
+  border: none;
+  outline: none;
+  width: 100%;
+  font-size: 13.5px;
+  background: transparent;
+  color: #162b44;
+}
+
+.ml-day-group {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.ml-day-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  font-weight: 700;
+  color: #163a66;
+  padding-bottom: 4px;
+  border-bottom: 1px dashed #d7e4f3;
+}
+
+.ml-day-head span {
+  font-size: 12px;
+  font-weight: 600;
+  color: #6c84a0;
+}
+
+.ml-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(265px, 1fr));
+  gap: 14px;
+}
+
+.ml-card {
+  background: #fff;
+  border: 1px solid #e2ecf7;
+  border-radius: 14px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  box-shadow: 0 2px 10px rgba(15, 45, 90, 0.04);
+}
+
+.ml-stage {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  background: #0f1d30;
+  overflow: hidden;
+}
+
+.ml-stage img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.ml-stage video,
+.ml-stage iframe {
+  width: 100%;
+  height: 100%;
+  border: 0;
+  display: block;
+  background: #000;
+}
+
+.ml-stage-btn {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  background: #0f1d30;
+  cursor: pointer;
+  display: block;
+}
+
+.ml-drive-cover {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  color: #fff;
+  background: linear-gradient(135deg, #1b4f8c, #17825a);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.ml-drive-cover i {
+  font-size: 34px;
+}
+
+.ml-play-badge {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  background: rgba(0, 0, 0, 0.65);
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 26px;
+  padding-left: 3px;
+  transition: transform 0.15s ease, background 0.15s ease;
+}
+
+.ml-stage-btn:hover .ml-play-badge {
+  transform: scale(1.08);
+  background: rgba(0, 88, 176, 0.9);
+}
+
+.ml-kind-tag {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 700;
+  color: #fff;
+  background: rgba(15, 29, 48, 0.72);
+  backdrop-filter: blur(4px);
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.ml-kind-tag.is-youtube {
+  background: rgba(204, 0, 0, 0.88);
+}
+
+.ml-kind-tag.is-gdrive {
+  background: rgba(22, 130, 85, 0.9);
+}
+
+.ml-kind-tag.is-video {
+  background: rgba(0, 88, 176, 0.88);
+}
+
+.ml-duration {
+  position: absolute;
+  bottom: 8px;
+  right: 8px;
+  padding: 2px 7px;
+  border-radius: 6px;
+  font-size: 11px;
+  font-weight: 700;
+  color: #fff;
+  background: rgba(0, 0, 0, 0.72);
+}
+
+.ml-body {
+  padding: 12px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  flex: 1;
+}
+
+.ml-body h4 {
+  margin: 0;
+  font-size: 14.5px;
+  font-weight: 700;
+  color: #162b44;
+  line-height: 1.35;
+}
+
+.ml-note {
+  margin: 0;
+  font-size: 13px;
+  color: #465d78;
+  white-space: pre-line;
+  line-height: 1.45;
+}
+
+.ml-meta {
+  margin-top: auto;
+  padding-top: 6px;
+  font-size: 12px;
+  color: #7088a4;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.ml-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 8px 12px 12px;
+  border-top: 1px solid #eef4fb;
+}
+
+.ml-btn-sm {
+  border: 1px solid #d5e3f3;
+  background: #f6faff;
+  color: #1b4f8c;
+  border-radius: 8px;
+  padding: 5px 10px;
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.ml-btn-sm:hover {
+  background: #e9f3ff;
+  color: #0058b0;
+}
+
+.ml-btn-sm.is-danger {
+  color: #b42318;
+  background: #fff5f5;
+  border-color: #f4c7c3;
+}
+
+.ml-btn-sm.is-danger:hover {
+  background: #ffe4e2;
+}
+
+/* Upload / Link composer (staff side) */
+.ml-composer {
+  background: #fff;
+  border: 1px solid #dce8f6;
+  border-radius: 16px;
+  padding: 16px;
+  box-shadow: 0 3px 14px rgba(15, 45, 90, 0.05);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.ml-composer-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.ml-composer-head h3 {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 700;
+  color: #133159;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.ml-mode-tabs {
+  display: inline-flex;
+  background: #eff5fc;
+  padding: 4px;
+  border-radius: 10px;
+  gap: 4px;
+}
+
+.ml-mode-tabs button {
+  border: 0;
+  background: transparent;
+  padding: 7px 13px;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 600;
+  color: #466282;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.ml-mode-tabs button.is-active {
+  background: #fff;
+  color: #0058b0;
+  box-shadow: 0 1px 4px rgba(15, 45, 90, 0.1);
+}
+
+.ml-dropzone {
+  border: 2px dashed #a8c9ee;
+  background: #f5faff;
+  border-radius: 14px;
+  padding: 20px 16px;
+  text-align: center;
+  cursor: pointer;
+  transition: border-color 0.15s ease, background 0.15s ease;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+
+.ml-dropzone:hover {
+  border-color: #0058b0;
+  background: #edf5ff;
+}
+
+.ml-dropzone i {
+  font-size: 30px;
+  color: #0058b0;
+}
+
+.ml-dropzone strong {
+  font-size: 14.5px;
+  color: #15355e;
+}
+
+.ml-dropzone small {
+  font-size: 12.5px;
+  color: #5c7694;
+}
+
+.ml-form-row {
+  display: grid;
+  grid-template-columns: 1fr 170px;
+  gap: 10px;
+}
+
+.ml-field {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.ml-field label {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: #35506d;
+}
+
+.ml-field input,
+.ml-field textarea {
+  border: 1px solid #cdddf0;
+  border-radius: 10px;
+  padding: 9px 12px;
+  font-size: 14px;
+  color: #162b44;
+  background: #fff;
+  font-family: inherit;
+}
+
+.ml-field input:focus,
+.ml-field textarea:focus {
+  outline: none;
+  border-color: #0058b0;
+  box-shadow: 0 0 0 3px rgba(0, 88, 176, 0.12);
+}
+
+.ml-file-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.ml-file-chip {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  background: #f5f9fe;
+  border: 1px solid #d7e6f7;
+  border-radius: 10px;
+  padding: 8px 12px;
+  font-size: 13px;
+}
+
+.ml-file-chip-info {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.ml-file-chip-info span {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-weight: 600;
+  color: #163254;
+}
+
+.ml-file-chip-info small {
+  color: #5c7694;
+  white-space: nowrap;
+}
+
+.ml-progress-wrap {
+  background: #eef5fc;
+  border-radius: 10px;
+  padding: 10px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.ml-progress-bar {
+  height: 8px;
+  border-radius: 999px;
+  background: #d3e4f8;
+  overflow: hidden;
+}
+
+.ml-progress-bar > div {
+  height: 100%;
+  background: linear-gradient(90deg, #0058b0, #16a05a);
+  transition: width 0.2s ease;
+}
+
+.ml-tip {
+  background: #f4f9ff;
+  border-left: 3px solid #0058b0;
+  border-radius: 8px;
+  padding: 9px 12px;
+  font-size: 12.5px;
+  color: #365272;
+  line-height: 1.45;
+}
+
+.ml-storage-badge {
+  font-size: 11.5px;
+  font-weight: 600;
+  color: #3a608a;
+  background: #edf5ff;
+  border-radius: 999px;
+  padding: 3px 10px;
+}
+
+/* Lightbox modal for images */
+.ml-lightbox {
+  position: fixed;
+  inset: 0;
+  z-index: 1200;
+  background: rgba(8, 16, 28, 0.88);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  gap: 12px;
+}
+
+.ml-lightbox img {
+  max-width: 94vw;
+  max-height: 78vh;
+  border-radius: 10px;
+  object-fit: contain;
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.45);
+}
+
+.ml-lightbox-cap {
+  color: #fff;
+  text-align: center;
+  max-width: 680px;
+}
+
+.ml-lightbox-cap strong {
+  display: block;
+  font-size: 15px;
+}
+
+.ml-lightbox-cap p {
+  margin: 4px 0 0;
+  font-size: 13px;
+  color: #d0dff0;
+}
+
+.ml-lightbox-close {
+  position: fixed;
+  top: 16px;
+  right: 16px;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  border: 0;
+  background: rgba(255, 255, 255, 0.16);
+  color: #fff;
+  font-size: 18px;
+  cursor: pointer;
+}
+
+.ml-edit-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 1200;
+  background: rgba(12, 24, 42, 0.55);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+}
+
+.ml-edit-card {
+  width: 100%;
+  max-width: 480px;
+  background: #fff;
+  border-radius: 16px;
+  padding: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  box-shadow: 0 16px 40px rgba(10, 30, 60, 0.25);
+}
+
+.ml-edit-card h4 {
+  margin: 0;
+  font-size: 16px;
+  color: #133159;
+}
+
+@media (max-width: 640px) {
+  .ml-form-row {
+    grid-template-columns: 1fr;
+  }
+  .ml-grid {
+    grid-template-columns: 1fr;
+  }
+  .ml-search {
+    width: 100%;
+  }
+}
